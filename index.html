@@ -1,318 +1,170 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f35"><meta name="manifest" href="manifest.webmanifest">
 <title>Controle de Viagens</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#eef4f8;color:#18354c;font:16px Arial,sans-serif}
-header{background:#07577b;color:white;padding:20px}
-h1{font-size:24px;margin:0}
-main{max-width:600px;margin:auto;padding:12px}
-.card{background:white;border-radius:15px;padding:16px;margin-bottom:14px}
-h2{font-size:20px;margin-top:0}
-label{display:block;font-weight:bold;margin:12px 0 5px}
-input,select,button{width:100%;padding:13px;font-size:17px;border-radius:9px;border:1px solid #b7cbd7}
-button{background:#087ba2;color:white;border:0;font-weight:bold;margin-top:10px;cursor:pointer}
-button.alt{background:#e3f0f6;color:#145675}
-button.danger{background:#b23b48}
-.stats,.daygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#e8f4f9;border-radius:10px;padding:12px;font-size:13px}
-.stat b{display:block;font-size:19px;margin-top:6px}
-.day{border:1px solid #d0e0e9;border-radius:12px;padding:12px;margin:12px 0}
-.day h3{margin:0 0 10px}
-.cell{font-size:13px}
-.cell b{display:block;font-size:16px;margin-top:4px}
-.good{color:#087447}
-.bad{color:#b12636}
-.note{background:#fff5d9;padding:10px;border-radius:9px;font-size:14px}
-.small{font-size:14px;padding:9px}
-.row{border-bottom:1px solid #ddd;padding:12px 0}
-.hidden{display:none}
-.muted{color:#647b8a;font-size:14px}
-@media(max-width:360px){
-.stats,.daygrid{grid-template-columns:1fr}
-}
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#17231f;background:#f4f7f5}*{box-sizing:border-box}body{margin:0}
+header{background:#173f35;color:#fff;padding:20px max(16px,calc((100% - 940px)/2))}header h1{margin:0;font-size:1.35rem}header p{margin:5px 0 0;color:#d4e5dd;font-size:.9rem}
+main{max-width:940px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #e1e9e4;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #163c2a0a}
+h2{font-size:1.08rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 8px}.muted{color:#66756d;font-size:.88rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:.84rem;font-weight:650;margin:10px 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:10px;background:#fff;color:#17231f}
+button{border:0;border-radius:10px;padding:11px 14px;background:#1e604d;color:white;font-weight:650;cursor:pointer}button.secondary{background:#e8f0eb;color:#204b3d}button.danger{background:#fff0ee;color:#9b3025}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f0f5f1;border-radius:12px;padding:12px}.stat small{display:block;color:#66756d}.stat strong{display:block;font-size:1.1rem;margin-top:5px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tabs button{white-space:nowrap}.tabs button.active{background:#173f35}.hidden{display:none!important}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #edf1ee}.row:first-child{border-top:0}.row small{display:block;color:#66756d;margin-top:3px}
+.notice{background:#fff8e7;color:#70551a;padding:12px;border-radius:10px;font-size:.88rem}.good{color:#176b48}.bad{color:#a43b2f}.right{text-align:right}.empty{text-align:center;padding:16px;color:#66756d}.bar{height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:#318365}
+.auth{max-width:520px;margin:6vh auto}.tag{font-size:.75rem;border-radius:30px;background:#e8f2ec;color:#24533f;padding:4px 8px}
+@media(max-width:620px){main{padding:11px}.card{padding:13px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
 </style>
 </head>
 <body>
-
-<header>
-<h1>✈️ Controle de Viagens</h1>
-<p>Seus gastos na palma da mão</p>
-</header>
-
+<header><h1>Controle de Viagens</h1><p>Suas viagens e despesas salvas na pasta Controle de Viagens do OneDrive.</p></header>
 <main>
-<section class="card">
-<h2>Minha viagem</h2>
-
-<label>Viagem selecionada</label>
-<select id="tripSelect"></select>
-
-<label>Nome da viagem</label>
-<input id="name" placeholder="Ex.: Paúba">
-
-<label>Orçamento total (R$)</label>
-<input id="budgetInput" type="number" min="0.01" step="0.01">
-
-<label>Data de início</label>
-<input id="start" type="date">
-
-<label>Data de término</label>
-<input id="end" type="date">
-
-<button onclick="createTrip()">Criar viagem</button>
-<button class="alt" onclick="exportTrip()">💾 Salvar arquivo</button>
-<button class="alt" onclick="document.getElementById('file').click()">📂 Recuperar viagem</button>
-<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importTrip(event)">
-<p id="message" class="muted"></p>
+<section id="config" class="card hidden">
+<h2>Configuração do Microsoft OneDrive</h2>
+<p class="muted">Informe o ID do aplicativo (Client ID) criado no portal Microsoft. As instruções estão no arquivo LEIA-ME.</p>
+<label>Microsoft Application (client) ID</label><input id="clientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+<label>Endereço publicado do aplicativo (Redirect URI)</label><input id="redirectUri" placeholder="https://seu-site.com/">
+<div class="actions"><button id="saveConfig">Salvar configuração</button></div>
+<p class="muted">A autenticação usa Microsoft Identity Platform e permissões delegadas. Nenhuma senha Microsoft é armazenada pelo aplicativo.</p>
 </section>
 
-<div id="content" class="hidden">
-<section class="card">
-<h2 id="tripTitle"></h2>
-<p id="tripPeriod" class="muted"></p>
-<div class="stats">
-<div class="stat">Orçamento total<b id="totalStat"></b></div>
-<div class="stat">Total gasto<b id="spentStat"></b></div>
-<div class="stat">Saldo da viagem<b id="balanceStat"></b></div>
-<div class="stat">Disponível hoje<b id="todayStat"></b></div>
+<section id="login" class="card auth hidden">
+<h2>Seu Controle de Viagens</h2><p class="muted">Entre com a conta Microsoft que possui seu OneDrive.</p>
+<button id="signIn">Entrar com Microsoft</button>
+<div class="actions"><button class="secondary" id="openConfig">Configurar aplicativo</button></div>
+<p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div class="row" style="border:0;padding-top:0"><div><strong id="userName">Minhas viagens</strong><small id="driveStatus">OneDrive conectado</small></div><div class="actions" style="margin:0"><button class="secondary" id="sync">Sincronizar</button><button class="secondary" id="logout">Sair</button></div></div>
+<div class="stats"><div class="stat"><small>Orçamento</small><strong id="budgetTotal">R$ 0,00</strong></div><div class="stat"><small>Despesas</small><strong id="spentTotal">R$ 0,00</strong></div><div class="stat"><small>Saldo</small><strong id="balanceTotal">R$ 0,00</strong></div></div><div class="bar"><i id="bar" style="width:0%"></i></div>
 </div>
+<nav class="tabs"><button class="active" data-tab="trips">Viagens</button><button data-tab="expenses">Despesas</button><button data-tab="planning">Planejamento</button></nav>
+<section id="tab-trips" class="card">
+<h2>Minhas viagens</h2><div id="tripList" class="empty">Carregando...</div>
+<h3 style="margin-top:16px">Cadastrar nova viagem</h3>
+<div class="grid">
+<div><label>Nome</label><input id="tripName" placeholder="Ex.: Paúba – Janeiro 2027"></div>
+<div><label>Destino</label><input id="tripDestination" placeholder="Ex.: Paúba, SP"></div>
+<div><label>Data inicial</label><input id="tripStart" type="date"></div>
+<div><label>Data final</label><input id="tripEnd" type="date"></div>
+<div><label>Orçamento total (R$)</label><input id="tripBudget" type="number" min="0" step=".01" placeholder="6500"></div>
+<div><label>Reserva do último dia (R$)</label><input id="tripReserve" type="number" min="0" step=".01" value="0"></div>
+<div><label>Ratear Mercado nos dias anteriores?</label><select id="marketProrate"><option value="true">Sim</option><option value="false">Não</option></select></div>
+<div><label>Transferir saldo não usado?</label><select id="carryBalance"><option value="true">Sim</option><option value="false">Não</option></select></div>
+</div><div class="actions"><button id="createTrip">Salvar viagem no OneDrive</button></div><p id="tripMsg" class="muted"></p>
 </section>
-
-<section class="card">
-<h2>Adicionar despesa</h2>
-<label>Data</label><input id="date" type="date">
-<label>Valor (R$)</label><input id="value" type="number" min="0.01" step="0.01">
-<label>Descrição</label><input id="description" placeholder="Ex.: Almoço">
-<label>Categoria</label>
-<select id="category">
-<option>Diversos</option>
-<option>Alimentação</option>
-<option>Mercado</option>
-<option>Transporte</option>
-<option>Hospedagem</option>
-<option>Passeios</option>
-<option>Compras</option>
-</select>
-<button onclick="addExpense()">Registrar despesa</button>
+<section id="tab-expenses" class="card hidden">
+<h2>Registrar despesa</h2><p id="selectedLabel" class="muted">Selecione uma viagem.</p>
+<div class="grid">
+<div><label>Data</label><input id="expenseDate" type="date"></div>
+<div><label>Categoria</label><select id="category"><option>Casa</option><option>Mercado</option><option>Almoço</option><option>Jantar</option><option>Passeios</option><option>Transporte</option><option>Diversos</option></select></div>
+<div><label>Valor (R$)</label><input id="amount" type="number" min="0" step=".01" placeholder="0,00"></div>
+<div><label>Descrição</label><input id="description" placeholder="Ex.: compra no mercado"></div>
+</div><div class="actions"><button id="addExpense">Registrar despesa</button></div>
+<h3 style="margin-top:20px">Lançamentos</h3><div id="expenseList" class="empty">Nenhuma despesa.</div>
 </section>
-
-<section class="card">
-<h2>Orçamento por dia</h2>
-<p class="note">Você pode alterar o orçamento-base de qualquer dia. A diferença será redistribuída entre os dias não fixados. Compras de mercado são divididas entre todos os dias, menos o último.</p>
-<div id="days"></div>
+<section id="tab-planning" class="card hidden"><h2>Planejamento diário</h2><p class="muted">Mercado rateado igualmente entre os dias anteriores ao último. A reserva final fica protegida. O saldo acumulado é transferido para o dia seguinte quando essa regra estiver ativa.</p><div id="dailyPlan" class="empty">Selecione uma viagem.</div></section>
 </section>
-
-<section class="card">
-<h2>Histórico de despesas</h2>
-<div id="history"></div>
-</section>
-</div>
 </main>
-
+<script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
 <script>
-const KEY="viagem_gastos_v2";
-const $=id=>document.getElementById(id);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
-const cents=n=>Math.round(Number(n)*100);
-const money=n=>(n/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const parseDate=s=>new Date(s+"T12:00:00");
-const fmt=s=>parseDate(s).toLocaleDateString("pt-BR");
-const today=()=>{
- const d=new Date();
- return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-};
-const dates=(a,b)=>{
- const result=[],d=parseDate(a),end=parseDate(b);
- while(d<=end&&result.length<366){
-  result.push([d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"));
-  d.setDate(d.getDate()+1);
- }
- return result;
-};
-const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-
-let trips=[];
-try{
- trips=JSON.parse(localStorage.getItem(KEY)||"[]");
- if(!Array.isArray(trips))trips=[];
-}catch(e){trips=[]}
-let selected=trips[0]?.id||"";
-
-function current(){return trips.find(t=>t.id===selected)}
-function save(){
- try{localStorage.setItem(KEY,JSON.stringify(trips))}
- catch(e){$("message").textContent="Não foi possível salvar no navegador. Faça um backup."}
-}
-
-function allocations(t){
- const ds=dates(t.start,t.end),fixed=t.fixed||{};
- const total=cents(t.total);
- const sum=ds.reduce((a,d)=>a+(Object.prototype.hasOwnProperty.call(fixed,d)?fixed[d]:0),0);
- const free=ds.filter(d=>!Object.prototype.hasOwnProperty.call(fixed,d));
- const remaining=total-sum;
- if(remaining<0||(!free.length&&remaining!==0))return null;
- const base=free.length?Math.floor(remaining/free.length):0;
- let extra=free.length?remaining%free.length:0;
- const out={};
- ds.forEach(d=>{
-  if(Object.prototype.hasOwnProperty.call(fixed,d))out[d]=fixed[d];
-  else{out[d]=base+(extra>0?1:0);extra--}
- });
- return out;
-}
-
-function dailySpent(t,ds,d){
- const i=ds.indexOf(d);
- return t.expenses.reduce((sum,e)=>{
-  if(e.category!=="Mercado")return sum+(e.date===d?e.value:0);
-  const n=Math.max(1,ds.length-1);
-  if(i>=n)return sum;
-  return sum+Math.floor(e.value/n)+(i<e.value%n?1:0);
- },0);
-}
-
-function render(){
- const t=current();
- $("tripSelect").innerHTML='<option value="">Selecione...</option>'+
- trips.map(x=>`<option value="${escapeHTML(x.id)}">${escapeHTML(x.name)}</option>`).join("");
- $("tripSelect").value=selected;
- $("content").classList.toggle("hidden",!t);
- if(!t)return;
- const ds=dates(t.start,t.end),alloc=allocations(t);
- if(!alloc)return;
- $("tripTitle").textContent=t.name;
- $("tripPeriod").textContent=fmt(t.start)+" a "+fmt(t.end)+" • "+ds.length+" dias";
- const spent=t.expenses.reduce((a,e)=>a+e.value,0);
- $("totalStat").textContent=money(cents(t.total));
- $("spentStat").textContent=money(spent);
- $("balanceStat").textContent=money(cents(t.total)-spent);
- let carry=0,html="",now=today();
- ds.forEach((d,i)=>{
-  const spentDay=dailySpent(t,ds,d);
-  const available=alloc[d]+carry;
-  const balance=available-spentDay;
-  if(d===now)$("todayStat").textContent=money(balance);
-  html+=`<div class="day">
-   <h3>${fmt(d)} ${d===now?"• Hoje":""}</h3>
-   <div class="daygrid">
-    <div class="cell">Orçamento-base<b>${money(alloc[d])}</b></div>
-    <div class="cell">Saldo recebido<b>${money(carry)}</b></div>
-    <div class="cell">Total gasto<b>${money(spentDay)}</b></div>
-    <div class="cell">Disponível para gastar<b class="${balance<0?"bad":"good"}">${money(balance)}</b></div>
-    <div class="cell">Transferido ao próximo<b>${money(i===ds.length-1?0:balance)}</b></div>
-   </div>
-   <label>Alterar orçamento-base</label>
-   <input id="fix${i}" type="number" min="0" step="0.01"
-   placeholder="Valor automático"
-   value="${Object.prototype.hasOwnProperty.call(t.fixed||{},d)?(t.fixed[d]/100).toFixed(2):""}">
-   <button class="small" onclick="fixDay('${d}',${i})">Aplicar</button>
-   <button class="small alt" onclick="resetDay('${d}')">Automático</button>
-  </div>`;
-  carry=balance;
- });
- if(!ds.includes(now))$("todayStat").textContent=now<t.start?money(alloc[ds[0]]):"Fora do período";
- $("days").innerHTML=html;
- $("date").min=t.start;$("date").max=t.end;
- if(!$("date").value||$("date").value<t.start||$("date").value>t.end)
-  $("date").value=ds.includes(now)?now:t.start;
- $("history").innerHTML=t.expenses.length?t.expenses.slice()
- .sort((a,b)=>b.date.localeCompare(a.date))
- .map(e=>`<div class="row">
-  <b>${escapeHTML(e.desc)}</b> • ${money(e.value)}
-  <p class="muted">${fmt(e.date)} • ${escapeHTML(e.category)}${e.category==="Mercado"?" • Rateado":""}</p>
-  <button class="small alt" onclick="editExpense('${e.id}')">Editar valor</button>
-  <button class="small danger" onclick="removeExpense('${e.id}')">Excluir</button>
- </div>`).join(""):'<p class="muted">Nenhuma despesa registrada.</p>';
-}
-
-$("tripSelect").onchange=e=>{selected=e.target.value;render()};
-
-function createTrip(){
- const name=$("name").value.trim(),start=$("start").value,end=$("end").value,total=Number($("budgetInput").value);
- const ds=start&&end&&end>=start?dates(start,end):[];
- if(!name||!ds.length||ds.length>365||!Number.isFinite(total)||total<=0){
-  $("message").textContent="Preencha nome, datas válidas e orçamento positivo.";return;
- }
- const t={id:uid(),name,start,end,total,fixed:{},expenses:[]};
- trips.push(t);selected=t.id;save();render();
- $("message").textContent="Viagem criada!";
-}
-
-function addExpense(){
- const t=current(),date=$("date").value,value=Number($("value").value);
- if(!t||date<t.start||date>t.end||!Number.isFinite(value)||value<=0){
-  alert("Informe uma data dentro da viagem e um valor positivo.");return;
- }
- t.expenses.push({id:uid(),date,value:cents(value),
-  desc:$("description").value.trim()||"Despesa",
-  category:$("category").value||"Diversos"});
- save();$("value").value="";$("description").value="";render();
-}
-
-function fixDay(d,i){
- const t=current(),v=$("fix"+i).value;
- if(v===""||!Number.isFinite(Number(v))||Number(v)<0){alert("Valor inválido.");return}
- const fixed={...t.fixed,[d]:cents(v)};
- if(!allocations({...t,fixed})){alert("Valores fixados excedem o orçamento.");return}
- t.fixed=fixed;save();render();
-}
-function resetDay(d){
- const t=current(),fixed={...t.fixed};delete fixed[d];
- if(!allocations({...t,fixed})){alert("Ajuste outros dias primeiro.");return}
- t.fixed=fixed;save();render();
-}
-function removeExpense(id){
- const t=current();
- if(!confirm("Excluir esta despesa?"))return;
- t.expenses=t.expenses.filter(e=>e.id!==id);save();render();
-}
-function editExpense(id){
- const t=current(),e=t.expenses.find(x=>x.id===id);
- if(!e)return;
- const input=prompt("Novo valor em R$:",(e.value/100).toFixed(2));
- if(input===null)return;
- const v=Number(input.replace(",","."));
- if(!Number.isFinite(v)||v<=0){alert("Valor inválido.");return}
- e.value=cents(v);save();render();
-}
-
-function exportTrip(){
- const t=current();
- if(!t){alert("Selecione uma viagem.");return}
- const blob=new Blob([JSON.stringify({format:"controle-viagem-v1",trip:t},null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;
- a.download=(t.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]/g,"_")||"Viagem")+".json";
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-async function importTrip(event){
- const file=event.target.files?.[0];if(!file)return;
+(()=> {
+const $=id=>document.getElementById(id), fmt=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let msalApp,account,token,driveItems=[],trips=[],selected=null,folderId=null,dbFileId=null;
+const SCOPES=['User.Read','Files.ReadWrite'];
+function show(which){['config','login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==which));}
+function config(){return {clientId:localStorage.getItem('cv_ms_client'),redirectUri:localStorage.getItem('cv_redirect')||location.origin+location.pathname};}
+function setMsg(id,s){$(id).textContent=s;}
+async function boot(){
+ const c=config();if(!c.clientId){show('config');return;}
  try{
-  if(file.size>2000000)throw Error("Arquivo muito grande.");
-  const data=JSON.parse(await file.text()),t=data.trip;
-  if(data.format!=="controle-viagem-v1"||!t||typeof t.name!=="string"||
-   !/^\d{4}-\d{2}-\d{2}$/.test(t.start)||!/^\d{4}-\d{2}-\d{2}$/.test(t.end)||
-   t.end<t.start||!Number.isFinite(t.total)||t.total<=0||
-   !Array.isArray(t.expenses)||!t.fixed||typeof t.fixed!=="object"||
-   dates(t.start,t.end).length>365||!allocations(t))
-   throw Error("Formato inválido.");
-  if(t.expenses.some(e=>!Number.isSafeInteger(e.value)||e.value<=0||e.date<t.start||e.date>t.end))
-   throw Error("Despesas inválidas.");
-  const existing=trips.find(x=>x.id===t.id);
-  if(existing&&!confirm("Substituir esta viagem pela versão do arquivo?"))return;
-  trips=trips.filter(x=>x.id!==t.id);trips.push(t);selected=t.id;
-  save();render();$("message").textContent="Viagem recuperada!";
- }catch(e){$("message").textContent="Erro ao recuperar: "+e.message}
- finally{event.target.value=""}
+  msalApp=new msal.PublicClientApplication({auth:{clientId:c.clientId,authority:'https://login.microsoftonline.com/common',redirectUri:c.redirectUri},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:false}});
+  await msalApp.initialize();const result=await msalApp.handleRedirectPromise();
+  if(result)account=result.account;
+  const accts=msalApp.getAllAccounts();if(!account&&accts.length)account=accts[0];
+  if(account){await connect();}else show('login');
+ }catch(e){show('login');setMsg('loginMsg',e.message);}
 }
-render();
+$('saveConfig').onclick=()=>{localStorage.setItem('cv_ms_client',$('clientId').value.trim());localStorage.setItem('cv_redirect',$('redirectUri').value.trim()||location.origin+location.pathname);boot();};
+$('openConfig').onclick=()=>{$('clientId').value=config().clientId||'';$('redirectUri').value=config().redirectUri;show('config');};
+$('signIn').onclick=()=>msalApp.loginRedirect({scopes:SCOPES});
+$('logout').onclick=async()=>{await msalApp.logoutRedirect({account});};
+async function getToken(){const r=await msalApp.acquireTokenSilent({scopes:SCOPES,account});return r.accessToken;}
+async function graph(path,opts={}){const res=await fetch('https://graph.microsoft.com/v1.0'+path,{...opts,headers:{Authorization:'Bearer '+token,...(opts.headers||{})}});if(!res.ok){let m=await res.text();throw Error('Microsoft Graph '+res.status+': '+m);}if(res.status===204)return null;return res.json();}
+async function connect(){
+ show('app');token=await getToken();const me=await graph('/me?$select=displayName,mail,userPrincipalName');$('userName').textContent=me.displayName||'Minha conta Microsoft';
+ await ensureFolder();await loadTrips();
+}
+async function ensureFolder(){
+ try{
+  const r=await graph('/me/drive/root:/Controle%20de%20Viagens');folderId=r.id;
+ }catch(err){
+  const created=await graph('/me/drive/root/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Controle de Viagens',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});
+  folderId=created.id;
+ }
+}
+async function listFiles(){
+ let r=await graph('/me/drive/items/'+folderId+'/children?$select=id,name,file,folder,lastModifiedDateTime&$top=200');return r.value||[];
+}
+async function loadTrips(){
+ driveItems=await listFiles();const dataFile=driveItems.find(x=>x.name==='viagens.json'&&x.file);
+ if(!dataFile){trips=[];dbFileId=null;}else{dbFileId=dataFile.id;const content=await fetch('https://graph.microsoft.com/v1.0/me/drive/items/'+dbFileId+'/content',{headers:{Authorization:'Bearer '+token}});if(!content.ok)throw Error('Não foi possível ler viagens.json');trips=await content.json();}
+ if(!Array.isArray(trips))trips=[];if(!selected||!trips.some(t=>t.id===selected))selected=trips[0]?.id||null;render();
+}
+async function saveTrips(){
+ const body=JSON.stringify(trips,null,2);
+ if(dbFileId){await graph('/me/drive/items/'+dbFileId+'/content',{method:'PUT',headers:{'Content-Type':'application/json'},body});}
+ else{const r=await graph('/me/drive/items/'+folderId+':/viagens.json:/content',{method:'PUT',headers:{'Content-Type':'application/json'},body});dbFileId=r.id;}
+ $('driveStatus').textContent='Salvo no OneDrive · '+new Date().toLocaleTimeString('pt-BR');
+}
+function active(){return trips.find(t=>t.id===selected)||null;}
+function render(){
+ const t=active(),list=$('tripList');list.innerHTML='';
+ if(!trips.length)list.innerHTML='<div class="empty">Nenhuma viagem cadastrada. Crie sua primeira viagem abaixo.</div>';
+ trips.forEach(x=>{const div=document.createElement('div');div.className='row';const a=document.createElement('div');a.innerHTML='<strong></strong><small></small>';a.querySelector('strong').textContent=x.name;a.querySelector('small').textContent=(x.destination||'')+' · '+x.start+' a '+x.end;const b=document.createElement('button');b.className='secondary';b.textContent=x.id===selected?'Selecionada':'Abrir';b.onclick=()=>{selected=x.id;render();};div.append(a,b);list.append(div);});
+ if(!t){$('budgetTotal').textContent=fmt(0);$('spentTotal').textContent=fmt(0);$('balanceTotal').textContent=fmt(0);$('selectedLabel').textContent='Selecione uma viagem.';$('expenseList').innerHTML='<div class="empty">Nenhuma viagem selecionada.</div>';$('dailyPlan').innerHTML='<div class="empty">Selecione uma viagem.</div>';return;}
+ const spent=t.expenses.reduce((s,e)=>s+e.amount,0),balance=t.budget-spent;
+ $('budgetTotal').textContent=fmt(t.budget);$('spentTotal').textContent=fmt(spent);$('balanceTotal').textContent=fmt(balance);$('balanceTotal').className=balance<0?'bad':'good';$('bar').style.width=Math.min(100,t.budget?spent/t.budget*100:0)+'%';$('selectedLabel').textContent=t.name+' · '+t.destination;
+ const el=$('expenseList');el.innerHTML='';if(!t.expenses.length)el.innerHTML='<div class="empty">Nenhuma despesa registrada.</div>';
+ t.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{const d=document.createElement('div');d.className='row';const l=document.createElement('div');l.innerHTML='<strong></strong><small></small>';l.querySelector('strong').textContent=e.description||e.category;l.querySelector('small').textContent=e.date+' · '+e.category;const r=document.createElement('div');r.className='right';r.innerHTML='<strong></strong>';r.querySelector('strong').textContent=fmt(e.amount);const del=document.createElement('button');del.className='danger';del.textContent='Excluir';del.style.marginTop='5px';del.onclick=()=>removeExpense(e.id);r.append(del);d.append(l,r);el.append(d);});
+ renderPlan(t);
+}
+function dates(a,b){let out=[],d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00');while(d<=end){out.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1);}return out;}
+function renderPlan(t){
+ const ds=dates(t.start,t.end),last=ds.length-1,daysBefore=ds.length-1,baseBudget=t.budget-t.reserve,baseLimit=daysBefore>0?baseBudget/daysBefore:0;
+ const market=t.expenses.filter(e=>e.category==='Mercado').reduce((s,e)=>s+e.amount,0),rate=t.marketProrate&&daysBefore>0?market/daysBefore:0;
+ let carry=0,html='';
+ ds.forEach((day,i)=>{
+  const isLast=i===last,marketToday=t.marketProrate?(isLast?0:rate):t.expenses.filter(e=>e.category==='Mercado'&&e.date===day).reduce((s,e)=>s+e.amount,0);
+  const other=t.expenses.filter(e=>e.category!=='Mercado'&&e.date===day).reduce((s,e)=>s+e.amount,0),spent=marketToday+other;
+  const limit=isLast?t.reserve:baseLimit,available=limit+(!isLast&&t.carry?carry:0)-spent;
+  carry=!isLast&&t.carry?Math.max(0,available):0;
+  html+='<div class="row"><div><strong>'+day+(isLast?' · Último dia':'')+'</strong><small>Limite '+fmt(limit)+(carry?' · Saldo transferido ao próximo dia':'')+' · Gastos atribuídos '+fmt(spent)+'</small></div><strong class="'+(available<0?'bad':'good')+'">'+fmt(available)+'</strong></div>';
+ });
+ $('dailyPlan').innerHTML=html;
+}
+$('createTrip').onclick=async()=>{
+ const name=$('tripName').value.trim(),start=$('tripStart').value,end=$('tripEnd').value,budget=Number($('tripBudget').value),reserve=Number($('tripReserve').value||0);
+ if(!name||!start||!end||budget<=0||end<start||reserve>budget){setMsg('tripMsg','Confira nome, datas, orçamento e reserva.');return;}
+ const trip={id:crypto.randomUUID(),name,destination:$('tripDestination').value.trim(),start,end,budget,reserve,marketProrate:$('marketProrate').value==='true',carry:$('carryBalance').value==='true',expenses:[],createdAt:new Date().toISOString()};
+ trips.unshift(trip);selected=trip.id;try{await saveTrips();render();setMsg('tripMsg','Viagem salva na pasta Controle de Viagens do OneDrive.');$('tripName').value='';$('tripDestination').value='';$('tripBudget').value='';$('tripReserve').value='0';}catch(e){trips.shift();setMsg('tripMsg',e.message);}
+};
+$('addExpense').onclick=async()=>{
+ const t=active(),date=$('expenseDate').value,amount=Number($('amount').value);
+ if(!t){alert('Selecione uma viagem.');return;}if(!date||amount<=0){alert('Informe data e valor válido.');return;}if(date<t.start||date>t.end){alert('A despesa precisa estar dentro das datas da viagem.');return;}
+ t.expenses.push({id:crypto.randomUUID(),date,category:$('category').value,amount,description:$('description').value.trim(),createdAt:new Date().toISOString()});
+ try{await saveTrips();$('amount').value='';$('description').value='';render();}catch(e){alert('Erro ao salvar: '+e.message);t.expenses.pop();}
+};
+async function removeExpense(id){const t=active();if(!confirm('Excluir esta despesa?'))return;const old=t.expenses;t.expenses=old.filter(e=>e.id!==id);try{await saveTrips();render();}catch(e){t.expenses=old;alert(e.message);}}
+$('sync').onclick=async()=>{try{token=await getToken();await loadTrips();$('driveStatus').textContent='Sincronizado agora';}catch(e){alert(e.message);}};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['trips','expenses','planning'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));});
+$('expenseDate').value=new Date().toISOString().slice(0,10);
+boot().catch(e=>{show('login');setMsg('loginMsg',e.message);});
+})();
 </script>
-</body>
-</html>
+</body></html>
