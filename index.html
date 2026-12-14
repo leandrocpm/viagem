@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Viagens</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f8;color:#18354c;font:16px Arial,sans-serif}
+header{background:#07577b;color:white;padding:20px}
+h1{font-size:24px;margin:0}
+main{max-width:600px;margin:auto;padding:12px}
+.card{background:white;border-radius:15px;padding:16px;margin-bottom:14px}
+h2{font-size:20px;margin-top:0}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input,select,button{width:100%;padding:13px;font-size:17px;border-radius:9px;border:1px solid #b7cbd7}
+button{background:#087ba2;color:white;border:0;font-weight:bold;margin-top:10px;cursor:pointer}
+button.alt{background:#e3f0f6;color:#145675}
+button.danger{background:#b23b48}
+.stats,.daygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#e8f4f9;border-radius:10px;padding:12px;font-size:13px}
+.stat b{display:block;font-size:19px;margin-top:6px}
+.day{border:1px solid #d0e0e9;border-radius:12px;padding:12px;margin:12px 0}
+.day h3{margin:0 0 10px}
+.cell{font-size:13px}
+.cell b{display:block;font-size:16px;margin-top:4px}
+.good{color:#087447}
+.bad{color:#b12636}
+.note{background:#fff5d9;padding:10px;border-radius:9px;font-size:14px}
+.small{font-size:14px;padding:9px}
+.row{border-bottom:1px solid #ddd;padding:12px 0}
+.hidden{display:none}
+.muted{color:#647b8a;font-size:14px}
+@media(max-width:360px){
+.stats,.daygrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>✈️ Controle de Viagens</h1>
+<p>Seus gastos na palma da mão</p>
+</header>
+
+<main>
+<section class="card">
+<h2>Minha viagem</h2>
+
+<label>Viagem selecionada</label>
+<select id="tripSelect"></select>
+
+<label>Nome da viagem</label>
+<input id="name" placeholder="Ex.: Paúba">
+
+<label>Orçamento total (R$)</label>
+<input id="budgetInput" type="number" min="0.01" step="0.01">
+
+<label>Data de início</label>
+<input id="start" type="date">
+
+<label>Data de término</label>
+<input id="end" type="date">
+
+<button onclick="createTrip()">Criar viagem</button>
+<button class="alt" onclick="exportTrip()">💾 Salvar arquivo</button>
+<button class="alt" onclick="document.getElementById('file').click()">📂 Recuperar viagem</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importTrip(event)">
+<p id="message" class="muted"></p>
+</section>
+
+<div id="content" class="hidden">
+<section class="card">
+<h2 id="tripTitle"></h2>
+<p id="tripPeriod" class="muted"></p>
+<div class="stats">
+<div class="stat">Orçamento total<b id="totalStat"></b></div>
+<div class="stat">Total gasto<b id="spentStat"></b></div>
+<div class="stat">Saldo da viagem<b id="balanceStat"></b></div>
+<div class="stat">Disponível hoje<b id="todayStat"></b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Adicionar despesa</h2>
+<label>Data</label><input id="date" type="date">
+<label>Valor (R$)</label><input id="value" type="number" min="0.01" step="0.01">
+<label>Descrição</label><input id="description" placeholder="Ex.: Almoço">
+<label>Categoria</label>
+<select id="category">
+<option>Diversos</option>
+<option>Alimentação</option>
+<option>Mercado</option>
+<option>Transporte</option>
+<option>Hospedagem</option>
+<option>Passeios</option>
+<option>Compras</option>
+</select>
+<button onclick="addExpense()">Registrar despesa</button>
+</section>
+
+<section class="card">
+<h2>Orçamento por dia</h2>
+<p class="note">Você pode alterar o orçamento-base de qualquer dia. A diferença será redistribuída entre os dias não fixados. Compras de mercado são divididas entre todos os dias, menos o último.</p>
+<div id="days"></div>
+</section>
+
+<section class="card">
+<h2>Histórico de despesas</h2>
+<div id="history"></div>
+</section>
+</div>
+</main>
+
+<script>
+const KEY="viagem_gastos_v2";
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const cents=n=>Math.round(Number(n)*100);
+const money=n=>(n/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const parseDate=s=>new Date(s+"T12:00:00");
+const fmt=s=>parseDate(s).toLocaleDateString("pt-BR");
+const today=()=>{
+ const d=new Date();
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+};
+const dates=(a,b)=>{
+ const result=[],d=parseDate(a),end=parseDate(b);
+ while(d<=end&&result.length<366){
+  result.push([d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"));
+  d.setDate(d.getDate()+1);
+ }
+ return result;
+};
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+let trips=[];
+try{
+ trips=JSON.parse(localStorage.getItem(KEY)||"[]");
+ if(!Array.isArray(trips))trips=[];
+}catch(e){trips=[]}
+let selected=trips[0]?.id||"";
+
+function current(){return trips.find(t=>t.id===selected)}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(trips))}
+ catch(e){$("message").textContent="Não foi possível salvar no navegador. Faça um backup."}
+}
+
+function allocations(t){
+ const ds=dates(t.start,t.end),fixed=t.fixed||{};
+ const total=cents(t.total);
+ const sum=ds.reduce
